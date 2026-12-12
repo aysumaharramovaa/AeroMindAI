@@ -22,7 +22,7 @@ More details: [docs/architecture.md](docs/architecture.md)
 ## Roadmap
 
 - [x] Part 1 - Project setup and environment
-- [ ] Part 2 - Object detection with YOLOv8
+- [x] Part 2 - Object detection with YOLOv8
 - [ ] Part 3 - Object tracking with ByteTrack
 - [ ] Part 4 - Infrastructure defect detection (custom dataset)
 - [ ] Part 5 - Sensor data and anomaly detection
@@ -41,6 +41,17 @@ conda env create -f environment.yml
 conda activate aeromind
 python scripts/check_env.py
 ```
+
+## Usage
+
+Object detection on an image or a video (Part 2):
+
+```bash
+python scripts/detect.py --source data/raw/your_image_or_video.mp4
+```
+
+Annotated output and a JSON report (boxes, classes, confidences, class counts) are saved to
+`outputs/detections/`.
 
 ## Project structure
 
