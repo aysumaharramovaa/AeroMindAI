@@ -23,7 +23,7 @@ More details: [docs/architecture.md](docs/architecture.md)
 
 - [x] Part 1 - Project setup and environment
 - [x] Part 2 - Object detection with YOLOv8
-- [ ] Part 3 - Object tracking with ByteTrack
+- [x] Part 3 - Object tracking with ByteTrack
 - [ ] Part 4 - Infrastructure defect detection (custom dataset)
 - [ ] Part 5 - Sensor data and anomaly detection
 - [ ] Part 6 - RAG: document ingestion (ChromaDB)
@@ -52,6 +52,15 @@ python scripts/detect.py --source data/raw/your_image_or_video.mp4
 
 Annotated output and a JSON report (boxes, classes, confidences, class counts) are saved to
 `outputs/detections/`.
+
+Object tracking with persistent IDs and movement trails (Part 3):
+
+```bash
+python scripts/track.py --source data/raw/your_video.mp4
+```
+
+Saves a tracked video and a JSON report (unique object counts, per-object track summaries)
+to `outputs/tracking/`.
 
 ## Project structure
 

@@ -6,3 +6,7 @@ detection:
   conf_threshold: 0.25
   iou_threshold: 0.45
   image_size: 640
+
+tracking:
+  tracker: bytetrack.yaml
+  trail_length: 30       # number of past positions drawn as a trail
