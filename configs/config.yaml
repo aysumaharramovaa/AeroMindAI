@@ -1,0 +1,8 @@
+project:
+  name: AeroMind AI
+
+detection:
+  model: yolov8n.pt      # replaced by a fine-tuned defect model in a later part
+  conf_threshold: 0.25
+  iou_threshold: 0.45
+  image_size: 640
