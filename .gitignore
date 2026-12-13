@@ -31,3 +31,5 @@ chroma_db/
 Thumbs.db
 .vscode/
 .idea/
+
+runs/
