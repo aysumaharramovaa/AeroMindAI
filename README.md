@@ -24,7 +24,7 @@ More details: [docs/architecture.md](docs/architecture.md)
 - [x] Part 1 - Project setup and environment
 - [x] Part 2 - Object detection with YOLOv8
 - [x] Part 3 - Object tracking with ByteTrack
-- [ ] Part 4 - Infrastructure defect detection (custom dataset)
+- [x] Part 4 - Infrastructure defect detection (custom dataset)
 - [ ] Part 5 - Sensor data and anomaly detection
 - [ ] Part 6 - RAG: document ingestion (ChromaDB)
 - [ ] Part 7 - RAG: question answering with sources
@@ -61,6 +61,16 @@ python scripts/track.py --source data/raw/your_video.mp4
 
 Saves a tracked video and a JSON report (unique object counts, per-object track summaries)
 to `outputs/tracking/`.
+
+Defect model training on a YOLO-format dataset (Part 4):
+
+```bash
+python scripts/check_dataset.py --data data/raw/defects/data.yaml
+python scripts/train.py --data data/raw/defects/data.yaml --epochs 50
+python scripts/detect.py --source data/raw/some_image.jpg --model defects_best.pt
+```
+
+See [docs/defect-detection.md](docs/defect-detection.md) for dataset and training notes.
 
 ## Project structure
 
