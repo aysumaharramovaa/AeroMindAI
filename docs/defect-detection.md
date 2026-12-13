@@ -1,33 +1,48 @@
 # Infrastructure defect detection (Part 4)
 
 The pretrained YOLOv8 model (COCO) detects people, cars and similar objects. It does **not**
-know cracks or corrosion, so a defect model has to be fine-tuned on a labeled dataset.
+know corrosion or cracks, so a defect model has to be fine-tuned on a labeled dataset.
 
 ## Dataset
 
+- **Source:** Roboflow Universe, project `corrosion-detection` by `yatishs-workspace` (version 1)
+  https://universe.roboflow.com/yatishs-workspace/corrosion-detection-z8iw3/dataset/1
+- **License:** CC BY 4.0 - credit the original author when sharing results.
+- Datasets are not tracked by git. Download the YOLOv8 export and extract it to `data/raw/defects/`.
 - VisDrone is useful for object detection from a drone view, **not** for structural defects.
-- For defects, use a labeled dataset (for example from Roboflow Universe: search for
-  "corrosion detection" or "crack detection") exported in **YOLOv8** format.
-- Place the extracted dataset in `data/raw/defects/` (it must contain `data.yaml`, `train/`,
-  `valid/` and optionally `test/`). Datasets are not tracked by git.
-- Check the dataset license before using it in a public project and credit the source.
 
-## Workflow
+### Preparation
+
+The original export has 20 classes with numeric names (`1`, `10`, `11`, ...) that have no
+documented meaning, plus a mix of bounding-box and polygon labels. Checked with
+`scripts/preview_labels.py`: the labels mostly mark rusty areas. So:
+
+1. All classes are merged into a single class, `corrosion`.
+2. Every label (box or polygon) is converted to a bounding box.
 
 ```bash
 python scripts/check_dataset.py --data data/raw/defects/data.yaml
-python scripts/train.py --data data/raw/defects/data.yaml --epochs 5 --imgsz 416   # quick test
-python scripts/train.py --data data/raw/defects/data.yaml --epochs 50              # full run
-python scripts/detect.py --source data/raw/some_image.jpg --model defects_best.pt
+python scripts/preview_labels.py --data data/raw/defects/data.yaml --split valid --num 12
+python scripts/merge_classes.py --data data/raw/defects/data.yaml --out data/raw/corrosion --name corrosion
 ```
 
-`train.py` fixes common Roboflow path issues automatically (writes `data_aeromind.yaml`),
-trains a YOLOv8 model, copies the best weights to `models/defects_best.pt` and prints
-precision, recall and mAP on the validation split.
+## Training
 
-## Notes
+```bash
+python scripts/train.py --data data/raw/corrosion/data.yaml --epochs 5 --imgsz 416 --fraction 0.1 --name corrosion   # quick test
+python scripts/train.py --data data/raw/corrosion/data.yaml --epochs 50 --name corrosion                          # full run
+python scripts/detect.py --source data/raw/some_image.jpg --model corrosion_best.pt
+```
 
-- Training on CPU is slow. A GPU (or a free Google Colab GPU) is recommended for a full run.
-- Report mAP honestly. Small public datasets often contain near-duplicate images, so
-  validation scores can be optimistic compared with real inspection footage.
+`train.py` writes a clean `data_aeromind.yaml`, trains YOLOv8, copies the best weights to
+`models/corrosion_best.pt` and prints precision, recall and mAP on the validation split.
+
+## Limitations (be honest about them)
+
+- Label quality varies: some boxes cover whole objects, a few cover things that are not rust.
+- The images contain augmentation noise. If augmented copies of the same photo ended up in both
+  the train and validation splits, validation scores are optimistic. `merge_classes.py` prints
+  a rough check for this.
+- A single `corrosion` class says nothing about severity or type.
+- Training on CPU is slow. Use a GPU or Google Colab for a full run.
 - The model flags *potential* visual defects. A human operator makes the final decision.

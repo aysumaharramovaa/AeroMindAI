@@ -1,11 +1,11 @@
 """Fine-tune YOLOv8 on an infrastructure-defect dataset (YOLO format).
 
 Examples (from the project root):
-    python scripts/train.py --data data/raw/defects/data.yaml --epochs 5 --imgsz 416   # quick test
-    python scripts/train.py --data data/raw/defects/data.yaml --epochs 50              # full run
+    python scripts/train.py --data data/raw/corrosion/data.yaml --epochs 5 --imgsz 416 --fraction 0.1 --name corrosion   # quick test
+    python scripts/train.py --data data/raw/corrosion/data.yaml --epochs 50 --name corrosion                          # full run
 
 The best weights are copied to models/<name>_best.pt, so they can be used directly:
-    python scripts/detect.py --source data/raw/some_image.jpg --model defects_best.pt
+    python scripts/detect.py --source data/raw/some_image.jpg --model corrosion_best.pt
 """
 
 import argparse
@@ -29,6 +29,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--batch", type=int, default=16)
     parser.add_argument("--workers", type=int, default=2)
+    parser.add_argument("--fraction", type=float, default=1.0, help="Use only this fraction of the training set (e.g. 0.1 for a quick test)")
     parser.add_argument("--device", default=None, help="e.g. 0 for the first GPU, or cpu")
     parser.add_argument("--name", default="defects", help="Run name and output weights prefix")
     return parser.parse_args()
@@ -65,6 +66,7 @@ def main() -> None:
         imgsz=args.imgsz,
         batch=args.batch,
         workers=args.workers,
+        fraction=args.fraction,
         device=args.device,
         project=str(MODELS_DIR / "runs"),
         name=args.name,

@@ -62,12 +62,14 @@ python scripts/track.py --source data/raw/your_video.mp4
 Saves a tracked video and a JSON report (unique object counts, per-object track summaries)
 to `outputs/tracking/`.
 
-Defect model training on a YOLO-format dataset (Part 4):
+Defect model training on a corrosion dataset (Part 4):
 
 ```bash
 python scripts/check_dataset.py --data data/raw/defects/data.yaml
-python scripts/train.py --data data/raw/defects/data.yaml --epochs 50
-python scripts/detect.py --source data/raw/some_image.jpg --model defects_best.pt
+python scripts/preview_labels.py --data data/raw/defects/data.yaml --split valid --num 12
+python scripts/merge_classes.py --data data/raw/defects/data.yaml --out data/raw/corrosion --name corrosion
+python scripts/train.py --data data/raw/corrosion/data.yaml --epochs 50 --name corrosion
+python scripts/detect.py --source data/raw/some_image.jpg --model corrosion_best.pt
 ```
 
 See [docs/defect-detection.md](docs/defect-detection.md) for dataset and training notes.
